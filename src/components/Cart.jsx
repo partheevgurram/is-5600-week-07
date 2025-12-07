@@ -1,65 +1,74 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import PurchaseForm from './PurchaseForm';
+import { useCart } from '../state/CartProvider';
 
 const Cart = () => {
-  // TODO - get cart items from context
-  const cartItems = [];
-  const removeFromCart = () => {};
-  const updateItemQuantity = () => {};
-  const getCartTotal = () => {};
+  const { cartItems, removeFromCart, updateItemQuantity, getCartTotal } =
+    useCart();
 
   return (
-    <div className="center mw7 mv4">
-      <div className="bg-white pa3 mb3">
-        <h2 className="f2 mb2">Cart</h2>
-        <table className="w-100 ba pa2">
-          <thead>
-            <tr>
-              <th className="tl pv2">Product</th>
-              <th className="tr pv2">Quantity</th>
-              <th className="tr pv2">Price</th>
-              <th className="tr pv2">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {cartItems && cartItems.map((item) => (
-              <tr key={item._id}>
-                <td className="tl pv2">{item.description}</td>
-                <td className="tr pv2">
-                  <a
-                    className="pointer ba b--black-10 pv1 ph2 mr2"
-                    onClick={() => updateItemQuantity(item._id, -1)}
-                  >
-                    -
-                  </a>
-                  {item.quantity}
-                  <a
-                    className="pointer ba b--black-10 pv1 ph2 ml2"
-                    onClick={() => updateItemQuantity(item._id, 1)}
-                  >
-                    +
-                  </a>
-                </td>
-                <td className="tr pv2">${item.price * item.quantity}</td>
-                <td className="tr pv2">
-                  <a
-                    className="pointer ba b--black-10 pv1 ph2"
-                    onClick={() => removeFromCart(item)}
-                  >
-                    Remove
-                  </a>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div className="tr f4 mv3">
-          Total: ${getCartTotal().toFixed(2)}
-        </div>
-      </div>
-      <div className="flex justify-end pa3 mb3">
-        <PurchaseForm />
-      </div>
+    <div className="pa4">
+      <h2 className="f3 mb3">Cart</h2>
+
+      {cartItems && cartItems.length > 0 ? (
+        <>
+          <div className="overflow-auto">
+            <table className="f6 w-100 mw8 center" cellSpacing="0">
+              <thead>
+                <tr className="stripe-dark">
+                  <th className="fw6 tl pa3 bg-white">Product</th>
+                  <th className="fw6 tl pa3 bg-white">Quantity</th>
+                  <th className="fw6 tl pa3 bg-white">Price</th>
+                  <th className="fw6 tl pa3 bg-white">Action</th>
+                </tr>
+              </thead>
+              <tbody className="lh-copy">
+                {cartItems.map((item) => (
+                  <tr key={item._id} className="stripe-dark">
+                    <td className="pa3">{item.description}</td>
+                    <td className="pa3">
+                      <button
+                        className="br2 ba ph2 pv1 mh1"
+                        onClick={() => updateItemQuantity(item._id, -1)}
+                      >
+                        -
+                      </button>
+                      <span className="ph2">{item.quantity}</span>
+                      <button
+                        className="br2 ba ph2 pv1 mh1"
+                        onClick={() => updateItemQuantity(item._id, 1)}
+                      >
+                        +
+                      </button>
+                    </td>
+                    <td className="pa3">
+                      ${Number(item.price * item.quantity).toFixed(2)}
+                    </td>
+                    <td className="pa3">
+                      <button
+                        className="br2 ba ph2 pv1"
+                        onClick={() => removeFromCart(item)}
+                      >
+                        Remove
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="tr mt3">
+            <strong>Total: ${getCartTotal().toFixed(2)}</strong>
+          </div>
+
+          <div className="mt4">
+            <PurchaseForm />
+          </div>
+        </>
+      ) : (
+        <p>Your cart is empty.</p>
+      )}
     </div>
   );
 };
